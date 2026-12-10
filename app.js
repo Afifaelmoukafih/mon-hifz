@@ -147,6 +147,25 @@ const TAJ = { m: 'madd6', o: 'madd45', p: 'madd246', n: 'madd2', g: 'ghunna', f:
   a: 'muet', w: 'muet', u: 'muet', d: 'muet', b: 'muet', q: 'qalqala', h: 'muet', l: 'muet', s: 'muet' };
 const VOW = /[\u064B-\u0652\u06E1\u0670]/;
 // Tafkhim du ر : fatha/damma, ou soukoun après fatha/damma (ou après hamzat wasl)
+// Comme le mushaf : on colore seulement la lettre concernée, pas toute la règle
+// [première partie (nun/mim/tanwin), dernière lettre]
+const SPLIT = { f: ['ghunna', ''], c: ['ghunna', ''], i: ['ghunna', ''], w: ['', 'ghunna'], a: ['muet', 'ghunna'], u: ['muet', ''], d: ['muet', ''], b: ['muet', ''] };
+function pushRule(chars, str, code) {
+  const cs = [...str], isMark = c => /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c);
+  const bases = cs.map((c, i) => (!isMark(c) && !/\s/.test(c)) ? i : -1).filter(i => i >= 0);
+  if (!SPLIT[code] || bases.length < 2) { // la voyelle avant la lettre appartient à la lettre d'avant : pas colorée
+    cs.forEach((c, i) => chars.push({ c, k: bases.length && i < bases[0] ? '' : (TAJ[code] || '') })); return;
+  }
+  const [first, lastK] = SPLIT[code], L = bases[bases.length - 1], F = bases[0];
+  const hasTanwin = cs.slice(0, L).some(c => /[\u064B-\u064D]/.test(c));
+  cs.forEach((c, i) => {
+    let k = '';
+    if (i >= L) k = lastK;
+    else if (hasTanwin) k = /[\u064B-\u064D]/.test(c) ? first : '';      // tanwin = le nun
+    else if (i >= F && !/\s/.test(c)) k = first;                          // le nun / mim sakin
+    chars.push({ c, k });
+  });
+}
 function tafkhimRa(chars) {
   const isMark = c => /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c);
   const vowelAt = i => { let v = ''; for (let j = i + 1; j < chars.length && isMark(chars[j].c); j++) if (VOW.test(chars[j].c)) v += chars[j].c; return v; };
@@ -167,9 +186,11 @@ const esc = c => c.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function tajweedWords(txt) {
   const chars = []; const re = /\[([a-z])(?::\d+)?\[([^\]]*)\]/g; let last = 0, m;
   const push = (str, k) => { for (const c of str) chars.push({ c, k: TAJ[k] || '' }); };
-  while ((m = re.exec(txt))) { push(txt.slice(last, m.index), ''); push(m[2], m[1]); last = re.lastIndex; }
+  while ((m = re.exec(txt))) { push(txt.slice(last, m.index), ''); pushRule(chars, m[2], m[1]); last = re.lastIndex; }
   push(txt.slice(last), '');
   tafkhimRa(chars);
+  for (let i = 1; i < chars.length; i++) // chadda, voyelles… prennent la couleur de leur lettre
+    if (!chars[i].k && chars[i - 1].k && /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/.test(chars[i].c) && !/[\u064B-\u064D]/.test(chars[i - 1].c)) chars[i].k = chars[i - 1].k;
   const out = []; let cur = [];
   const flush = () => {
     if (!cur.length) return;
