@@ -1,0 +1,93 @@
+:root{
+  --green:#1f5f4a; --green-2:#2f7d63; --beige:#f6f1e7; --paper:#fffdf8;
+  --ink:#2a2a2a; --muted:#7a7468; --red:#c0392b; --ok:#2e8b57; --gold:#b8892d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--beige);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top));background:var(--green);color:#fff}
+.top h1{margin:0;font-size:20px}
+.streak{font-weight:700}
+.tab{display:none;max-width:680px;margin:0 auto;padding:12px}
+.tab.active{display:block}
+.card{background:var(--paper);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--green)}
+label{display:block;font-size:14px;color:var(--muted)}
+select,input{width:100%;font:inherit;padding:10px;border:1px solid #ddd5c4;border-radius:10px;background:#fff;margin-top:4px;color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:10px;align-items:flex-end}
+.row>label{flex:1}
+.row.small{justify-content:space-between;font-size:13px;max-width:680px;margin:6px auto 0}
+.row.small select{width:auto;padding:4px 8px;display:inline-block}
+.chip{flex:1;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:99px;padding:8px 6px;font:inherit;font-size:13px;cursor:pointer}
+.chip.active{background:var(--green);color:#fff}
+
+.mushaf{background:var(--paper);border:2px solid #e6dcc6;border-radius:14px;padding:18px 14px;min-height:160px;max-height:40vh;overflow-y:auto;
+  font-family:"Amiri Quran","Amiri",serif;font-size:26px;line-height:2.1;text-align:justify}
+.w{display:inline;padding:0 2px;--bg:transparent;background:linear-gradient(var(--bg),var(--bg)) center/100% 1.15em no-repeat;transition:color .3s}
+.w.hid{color:transparent;--bg:#e6dcc6;user-select:none}
+.w.hint .rest{color:transparent}
+.w.hint{--bg:#efe7d6}
+.w.done{color:var(--ink);--bg:transparent}
+.w.just{--bg:#cfeadb}
+.w.cur{--bg:#f3dfa6}
+.w.err{--bg:#f4c6bf!important;color:var(--red)!important}
+.w.err.hid{color:transparent!important}
+.w.playing{--bg:#fbefc9}
+.num{font-size:20px;color:var(--gold);margin:0 4px}
+.loading{text-align:center;color:var(--muted);font-family:Inter,sans-serif;font-size:15px}
+
+.feedback{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px}
+.feedback.err{background:#fdecea;border:1px solid #f0b8b0;color:#7d2318}
+.feedback.ok{background:#e6f4ec;border:1px solid #b5dcc4;color:#1d5c3a}
+.feedback .ar{font-family:"Amiri Quran",serif;font-size:24px}
+.feedback .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.feedback button{flex:1;min-width:90px;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--ink)}
+.feedback button.main{background:var(--green);color:#fff}
+.hidden{display:none}
+
+.controls{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:12px}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(31,95,74,.35);cursor:pointer}
+.mic svg{width:36px;height:36px}
+.mic.on{background:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}70%{box-shadow:0 0 0 18px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+.ctrl{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--green);font:inherit;font-size:12px;cursor:pointer}
+.ctrl.on{color:var(--gold)}
+.link{border:0;background:none;color:var(--green);font:inherit;font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer}
+.link svg{width:15px;height:15px}
+.status{text-align:center;color:var(--muted);font-size:14px;min-height:20px}
+
+.stats{display:flex;gap:8px;margin-bottom:10px}
+.stat{flex:1;background:var(--beige);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--green)}
+.stat span{font-size:12px;color:var(--muted)}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eee5d3}
+.list .n{width:28px;color:var(--muted);font-size:13px}
+.list .name{flex:1}
+.list .name small{display:block;color:var(--muted);font-size:12px}
+.list .ar{font-family:"Amiri Quran",serif;font-size:19px}
+.badge{font-size:11px;padding:4px 8px;border-radius:99px;border:1px solid #ddd5c4;background:#fff;cursor:pointer;white-space:nowrap}
+.badge.learning{background:#fbefc9;border-color:#e8d08b}
+.badge.memorized{background:#d7efe0;border-color:#9fcfb1}
+.todo{display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--beige);border-radius:10px;margin-bottom:8px}
+.todo button{border:0;background:var(--green);color:#fff;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.empty{color:var(--muted);font-size:14px}
+
+.bottom{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e6dcc6;padding-bottom:env(safe-area-inset-bottom)}
+.tabbtn{flex:1;border:0;background:none;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.tabbtn.active{color:var(--green);font-weight:600}
+
+/* Couleurs du tajwid (style Dar Al-Maarifa) */
+.t-madd6{color:#8b0000}   /* Madd 6 temps obligatoire */
+.t-madd45{color:#e3001b}  /* Madd 4-5 temps */
+.t-madd246{color:#f26522} /* Madd 2, 4 ou 6 temps permis */
+.t-madd2{color:#c69a00}   /* Madd 2 temps naturel */
+.t-ghunna{color:#139a3b}  /* Ghunna, ikhfa, idgham avec ghunna, iqlab */
+.t-qalqala{color:#1e6fd9} /* Qalqala */
+.t-muet{color:#a3a3a3}    /* Lettre non prononcée */
+.w.hid *,.w.err.hid *{color:transparent!important}
+.legend{margin-top:8px;font-size:13px;color:var(--muted)}
+.legend summary{cursor:pointer;color:var(--green);font-weight:600}
+.legend ul{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}

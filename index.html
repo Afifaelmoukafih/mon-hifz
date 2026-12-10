@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon Hifz</title>
+<meta name="theme-color" content="#1f5f4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Hifz">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Mon Hifz</h1>
+  <span id="streak" class="streak" title="Jours d'affilée"></span>
+</header>
+
+<!-- ===== Onglet RÉCITER ===== -->
+<main id="tab-reciter" class="tab active">
+  <section class="card setup">
+    <label>Sourate
+      <select id="surah"></select>
+    </label>
+    <div class="row">
+      <label>Du verset <input id="from" type="number" min="1" value="1"></label>
+      <label>au verset <input id="to" type="number" min="1" value="7"></label>
+    </div>
+    <div class="row modes">
+      <button class="chip active" data-mode="hide">Texte caché</button>
+      <button class="chip" data-mode="hint">1res lettres</button>
+      <button class="chip" data-mode="show">Texte visible</button>
+    </div>
+  </section>
+
+  <section id="mushaf" class="mushaf" dir="rtl" lang="ar"></section>
+  <details class="legend">
+    <summary>Couleurs du tajwid</summary>
+    <ul>
+      <li><i style="background:#8b0000"></i>Madd obligatoire 6 temps</li>
+      <li><i style="background:#e3001b"></i>Madd 4 ou 5 temps</li>
+      <li><i style="background:#f26522"></i>Madd permis 2, 4 ou 6</li>
+      <li><i style="background:#c69a00"></i>Madd naturel 2 temps</li>
+      <li><i style="background:#139a3b"></i>Ghunna, ikhfa, idgham, iqlab</li>
+      <li><i style="background:#1e6fd9"></i>Qalqala</li>
+      <li><i style="background:#a3a3a3"></i>Lettre non prononcée</li>
+    </ul>
+  </details>
+
+  <section id="feedback" class="feedback hidden"></section>
+
+  <section class="controls">
+    <button id="btn-listen" class="ctrl" title="Écouter le récitateur"><i data-lucide="headphones"></i><span>Écouter</span></button>
+    <button id="btn-mic" class="mic" title="Réciter"><i data-lucide="mic"></i></button>
+    <button id="btn-hint" class="ctrl" title="Montrer le mot suivant"><i data-lucide="lightbulb"></i><span>Indice</span></button>
+  </section>
+  <div class="row small">
+    <label>Répéter l'écoute
+      <select id="repeat"><option>1</option><option>3</option><option>5</option><option>10</option></select> fois
+    </label>
+    <button id="btn-restart" class="link"><i data-lucide="rotate-ccw"></i> Recommencer</button>
+  </div>
+  <p id="status" class="status">Choisis une sourate puis appuie sur le micro.</p>
+</main>
+
+<!-- ===== Onglet MON HIFZ ===== -->
+<main id="tab-hifz" class="tab">
+  <section class="card">
+    <h2>Révisions du jour</h2>
+    <div id="today"></div>
+  </section>
+  <section class="card">
+    <h2>Ma progression</h2>
+    <div id="stats" class="stats"></div>
+    <input id="search" type="search" placeholder="Chercher une sourate…">
+    <ul id="list" class="list"></ul>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="tabbtn active" data-tab="reciter"><i data-lucide="mic"></i><span>Réciter</span></button>
+  <button class="tabbtn" data-tab="hifz"><i data-lucide="book-open-check"></i><span>Mon hifz</span></button>
+</nav>
+
+<audio id="audio" preload="none"></audio>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
