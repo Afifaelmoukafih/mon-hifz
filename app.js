@@ -142,14 +142,34 @@ function resetRange() {
 
 /* ---------- Couleurs du tajwid (style mushaf Dar Al-Maarifa) ---------- */
 // Codes du texte quran-tajweed : [code[lettres] ou [code:n[lettres]
-const TAJ = { m: 'madd6', o: 'madd45', p: 'madd246', n: 'madd2', g: 'ghunna', a: 'ghunna', f: 'ghunna', c: 'ghunna', w: 'ghunna', i: 'ghunna',
-  q: 'qalqala', h: 'muet', l: 'muet', s: 'muet', u: 'muet', d: 'muet', b: 'muet' };
+// Légende du mushaf : ikhfa + ghunna = vert ; idgham + non prononcé = gris
+const TAJ = { m: 'madd6', o: 'madd45', p: 'madd246', n: 'madd2', g: 'ghunna', f: 'ghunna', c: 'ghunna', i: 'ghunna',
+  a: 'muet', w: 'muet', u: 'muet', d: 'muet', b: 'muet', q: 'qalqala', h: 'muet', l: 'muet', s: 'muet' };
+const VOW = /[\u064B-\u0652\u06E1\u0670]/;
+// Tafkhim du ر : fatha/damma, ou soukoun après fatha/damma (ou après hamzat wasl)
+function tafkhimRa(chars) {
+  const isMark = c => /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c);
+  const vowelAt = i => { let v = ''; for (let j = i + 1; j < chars.length && isMark(chars[j].c); j++) if (VOW.test(chars[j].c)) v += chars[j].c; return v; };
+  const kind = v => /[\u064E\u064F\u064B\u064C]/.test(v) ? 'lourd' : /[\u0650\u064D]/.test(v) ? 'leger' : 'sakin';
+  const prevLetter = i => { for (let j = i - 1; j >= 0; j--) if (!isMark(chars[j].c) && !/\s/.test(chars[j].c)) return j; return -1; };
+  chars.forEach((x, i) => {
+    if (x.c !== 'ر' || x.k) return;
+    let k = kind(vowelAt(i));
+    if (k === 'sakin') {
+      let j = prevLetter(i);
+      while (j >= 0 && kind(vowelAt(j)) === 'sakin' && chars[j].c !== 'ٱ') j = prevLetter(j);
+      k = j >= 0 && (chars[j].c === 'ٱ' || kind(vowelAt(j)) === 'lourd') ? 'lourd' : 'leger';
+    }
+    if (k === 'lourd') x.k = 'tafkhim';
+  });
+}
 const esc = c => c.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function tajweedWords(txt) {
   const chars = []; const re = /\[([a-z])(?::\d+)?\[([^\]]*)\]/g; let last = 0, m;
   const push = (str, k) => { for (const c of str) chars.push({ c, k: TAJ[k] || '' }); };
   while ((m = re.exec(txt))) { push(txt.slice(last, m.index), ''); push(m[2], m[1]); last = re.lastIndex; }
   push(txt.slice(last), '');
+  tafkhimRa(chars);
   const out = []; let cur = [];
   const flush = () => {
     if (!cur.length) return;

@@ -78,16 +78,18 @@ select,input{width:100%;font:inherit;padding:10px;border:1px solid #ddd5c4;borde
 .tabbtn.active{color:var(--green);font-weight:600}
 
 /* Couleurs du tajwid (style Dar Al-Maarifa) */
-.t-madd6{color:#8b0000}   /* Madd 6 temps obligatoire */
-.t-madd45{color:#e3001b}  /* Madd 4-5 temps */
-.t-madd246{color:#f26522} /* Madd 2, 4 ou 6 temps permis */
-.t-madd2{color:#c69a00}   /* Madd 2 temps naturel */
-.t-ghunna{color:#139a3b}  /* Ghunna, ikhfa, idgham avec ghunna, iqlab */
-.t-qalqala{color:#1e6fd9} /* Qalqala */
-.t-muet{color:#a3a3a3}    /* Lettre non prononcée */
+.t-madd6{color:#a8168c}   /* مد ٦ حركات لزوما */
+.t-madd45{color:#ec2f8b}  /* مد واجب ٤ أو ٥ حركات */
+.t-madd246{color:#f7901e} /* مد ٢ أو ٤ أو ٦ جوازا */
+.t-madd2{color:#e8b000}   /* مد حركتان */
+.t-ghunna{color:#22a845}  /* إخفاء، ومواقع الغنة */
+.t-muet{color:#a0a0a0}    /* إدغام، وما لا يلفظ */
+.t-tafkhim{color:#1f4f9e} /* تفخيم */
+.t-qalqala{color:#18a0df} /* قلقلة */
 .w.hid *,.w.err.hid *{color:transparent!important}
 .legend{margin-top:8px;font-size:13px;color:var(--muted)}
 .legend summary{cursor:pointer;color:var(--green);font-weight:600}
 .legend ul{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .legend li{display:flex;align-items:center;gap:6px}
+.legend .ar{font-family:"Amiri Quran",serif;font-size:15px}
 .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
