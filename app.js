@@ -29,7 +29,12 @@ function same(a, b) {
   if (L <= 2) return false;
   if (confusion(a, b)) return false; // lettre proche mais différente (ح/ه, ق/ك…) = faute
   const d = lev(a, b);
-  return L <= 4 ? d <= 1 : d <= Math.floor(L * 0.3);
+  // Différence d'orthographe seulement (ا و ي en plus ou en moins : الرحمان/الرحمن, ملك/مالك) = accepté
+  const sq = x => x.replace(/[اوي]/g, '');
+  if (sq(a) === sq(b) && d <= 2) return true;
+  // Mots très longs : une petite erreur d'écoute tolérée, mais jamais sur la fin du mot (كم/هم…)
+  if (L >= 9 && d === 1 && a.slice(-3) === b.slice(-3)) return true;
+  return false;
 }
 // Pour les mots collés/séparés : presque identiques seulement
 const near = (a, b) => a === b || (lev(a, b) <= 1 && !confusion(a, b));
@@ -72,6 +77,10 @@ async function init() {
   $('btn-listen').onclick = toggleListen;
   $('btn-restart').onclick = () => { stopAll(); resetRange(); };
   $('search').oninput = renderList;
+  $('mushaf').onclick = e => {
+    const el = e.target.closest('.w'); if (!el || listening || !el.classList.contains('done')) return;
+    openSheet(+el.dataset.i);
+  };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   if (!SR) status('⚠️ Ce navigateur ne sait pas écouter. Utilise Chrome (Android) ou Safari (iPhone).');
@@ -119,7 +128,8 @@ async function loadSurah() {
       if (i === 0 && n !== 1 && n !== 9 && clean.slice(0, 4).join(' ') === 'بسم الله الرحمن الرحيم') { disp = disp.slice(4); clean = clean.slice(4); if (taj.slice(0, 4).map(x => norm(x.plain)).join(' ') === 'بسم الله الرحمن الرحيم') taj = taj.slice(4); }
       taj = alignTaj(taj, clean) || []; // découpage impossible : texte simple sans couleurs
       const start = words.length;
-      disp.forEach((t, k) => words.push({ t: taj[k] ? (taj[k].plain || '\u200b') : t, h: taj[k] ? taj[k].html : '', n: clean[k] || norm(t), ayah: a.numberInSurah, g: a.number, muq: (k === 0 && MUQ.has(clean[k]) && clean.length <= 2) }));
+      let u = 0;
+      disp.forEach((t, k) => words.push({ up: (taj[k] && taj[k].plain === '') ? u : ++u, cs: taj[k] ? taj[k].cs : [...t].map(c => ({ c, k: '' })), t: taj[k] ? (taj[k].plain || '\u200b') : t, h: taj[k] ? taj[k].html : '', n: clean[k] || norm(t), ayah: a.numberInSurah, g: a.number, muq: (k === 0 && MUQ.has(clean[k]) && clean.length <= 2) }));
       ayahs.push({ num: a.numberInSurah, g: a.number, start, end: words.length });
     });
   } catch { $('mushaf').innerHTML = '<p class="loading">Impossible de charger la sourate (connexion ?).</p>'; return; }
@@ -195,8 +205,8 @@ function tajweedWords(txt) {
   const flush = () => {
     if (!cur.length) return;
     const plain = cur.map(x => x.c).join('');
-    if (!norm(plain) && out.length) { const o = out[out.length - 1]; o.plain += ' ' + plain; o.html += ' ' + toHtml(cur); }
-    else if (norm(plain)) out.push({ plain, html: toHtml(cur) });
+    if (!norm(plain) && out.length) { const o = out[out.length - 1]; o.plain += ' ' + plain; o.html += ' ' + toHtml(cur); o.cs.push({ c: ' ', k: '' }, ...cur); }
+    else if (norm(plain)) out.push({ plain, html: toHtml(cur), cs: cur.slice() });
     cur = [];
   };
   for (const x of chars) { if (/\s/.test(x.c)) flush(); else cur.push(x); }
@@ -210,7 +220,7 @@ function alignTaj(taj, clean) {
     if (j >= taj.length) return null;
     const tn = norm(taj[j].plain).replace(/ /g, '');
     if (ok(tn, clean[k])) { res.push(taj[j++]); continue; }
-    if (k + 1 < clean.length && ok(tn, clean[k] + clean[k + 1])) { res.push(taj[j++], { plain: '', html: '\u200b' }); k++; continue; }
+    if (k + 1 < clean.length && ok(tn, clean[k] + clean[k + 1])) { res.push(taj[j++], { plain: '', html: '\u200b', cs: [] }); k++; continue; }
     return null;
   }
   return j === taj.length ? res : null;
@@ -220,6 +230,79 @@ function toHtml(cs) {
   const end = () => { if (buf) h += k ? `<span class="t-${k}">${esc(buf)}</span>` : esc(buf); buf = ''; };
   for (const x of cs) { if (x.k !== k) { end(); k = x.k; } buf += x.c; }
   end(); return h;
+}
+
+/* ---------- Mots entourés (comme au crayon dans le mushaf) ---------- */
+const markKey = w => `${cur.n}:${w.ayah}:${w.up}`;
+const getMarks = () => JSON.parse(localStorage.getItem('marques') || '{}');
+const setMarks = m => localStorage.setItem('marques', JSON.stringify(m));
+const getMark = w => getMarks()[markKey(w)];
+const isMarkChar = c => /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/.test(c);
+// Lettres d'un mot : chaque lettre avec ses harakat
+function clusters(cs) {
+  const out = [];
+  cs.forEach(x => { if (isMarkChar(x.c) && out.length && x.c !== ' ') out[out.length - 1].push(x); else out.push([x]); });
+  return out;
+}
+function markedHtml(cs, L) {
+  const cl = clusters(cs); let h = '', buf = [];
+  const flush = () => { if (buf.length) h += toHtml(buf); buf = []; };
+  cl.forEach((c, i) => {
+    if (!L.includes(i)) { buf.push(...c); return; }
+    flush();
+    h += '<span class="lm">' + c.map(x => isMarkChar(x.c) ? `<span class="hm">${esc(x.c)}</span>` : (x.k ? `<span class="t-${x.k}">${esc(x.c)}</span>` : esc(x.c))).join('') + '</span>';
+  });
+  flush(); return h;
+}
+function addMark(w, auto) {
+  const m = getMarks(), k = markKey(w), o = m[k] || { n: 0, L: [] };
+  if (auto) o.n++;
+  o.t = w.t; o.s = cur.n; o.a = w.ayah; o.d = today();
+  m[k] = o; setMarks(m);
+}
+function removeMark(w) { const m = getMarks(); delete m[markKey(w)]; setMarks(m); }
+function toggleLetter(w, i) {
+  const m = getMarks(), k = markKey(w), o = m[k] || { n: 0, L: [], t: w.t, s: cur.n, a: w.ayah, d: today() };
+  o.L = o.L.includes(i) ? o.L.filter(x => x !== i) : [...o.L, i];
+  m[k] = o; setMarks(m);
+}
+// Son du mot seul (récitation mot par mot de quran.com)
+const pad = n => String(n).padStart(3, '0');
+let wordAudio = null;
+function playWord(w) {
+  if (wordAudio) wordAudio.pause();
+  wordAudio = new Audio(`https://audio.qurancdn.com/wbw/${pad(cur.n)}_${pad(w.ayah)}_${pad(w.up)}.mp3`);
+  wordAudio.play().catch(() => {});
+}
+// Toucher un mot visible : l'entourer, entourer une lettre, l'écouter
+function openSheet(i) {
+  const w = words[i], sheet = $('sheet');
+  const draw = () => {
+    const mk = getMark(w), L = (mk && mk.L) || [];
+    const letters = clusters(w.cs).map((c, j) => c[0].c === ' ' ? '' :
+      `<button class="lt ${L.includes(j) ? 'on' : ''}" data-j="${j}">${esc(c.map(x => x.c).join(''))}</button>`).join('');
+    sheet.innerHTML = `<div class="sheet-in">
+      <div class="sheet-word ar" dir="rtl">${wordHtml(i).replace(/class="w[^"]*"/, 'class="w done"')}</div>
+      <p class="sheet-tip">Touche la lettre dont la haraka te pose problème :</p>
+      <div class="letters" dir="rtl">${letters}</div>
+      <div class="btns">
+        <button data-a="listen" class="main">Écouter le mot</button>
+        ${mk ? '<button data-a="off">Retirer la marque</button>' : '<button data-a="on">Entourer le mot</button>'}
+        <button data-a="close">Fermer</button>
+      </div>
+      ${mk && mk.n ? `<p class="sheet-tip">Faute faite ${mk.n} fois sur ce mot.</p>` : ''}
+    </div>`;
+    sheet.querySelectorAll('.lt').forEach(b => b.onclick = () => { toggleLetter(w, +b.dataset.j); draw(); render(); });
+    sheet.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'listen') playWord(w);
+      if (a === 'on') addMark(w, false);
+      if (a === 'off') removeMark(w);
+      if (a === 'close') { sheet.className = 'sheet hidden'; return; }
+      draw(); render();
+    });
+  };
+  sheet.className = 'sheet'; draw();
 }
 
 /* ---------- Affichage du texte ---------- */
@@ -237,8 +320,9 @@ function render() {
   if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function wordHtml(i) {
-  const w = words[i]; const cls = ['w'];
-  let inner = w.h || w.t;
+  const w = words[i]; const cls = ['w'], mk = getMark(w);
+  let inner = mk && w.cs.length ? markedHtml(w.cs, mk.L || []) : (w.h || w.t);
+  if (mk) cls.push(mk.L && mk.L.length ? 'marked-l' : 'marked');
   if (i < pos || revealed.has(i) || mode === 'show') cls.push('done');
   else if (mode === 'hint') { const m = w.t.match(/^.[ً-ٰٟؐ-ؚۖ-ۭ]*/)[0]; inner = `${m}<span class="rest">${w.t.slice(m.length)}</span>`; cls.push('hint'); }
   else cls.push('hid');
@@ -351,12 +435,16 @@ function diagnose(p, rest) {
 }
 function fault(p, rest, again) {
   pos = p; errIdx = p; stopMic();
-  if (!again) { mistakes++; beep(); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); }
   const w = words[p], d = diagnose(p, rest);
+  if (!again) {
+    mistakes++; beep(); if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    addMark(w, true);                       // le mot reste entouré pour les prochaines révisions
+    setTimeout(() => playWord(w), 450);     // on entend le bon mot, comme la prof
+  }
   const visible = mode === 'show' || revealed.has(p);
   showFeedback('err', `<b>Stop ! ${d.titre} — verset ${w.ayah}.</b><br>${d.msg}` +
-    (visible ? `<br>Le bon mot : <span class="ar">« ${w.t} »</span>` : '<br>Réfléchis et réessaie à partir de ce mot.'),
-    [['Réessayer', 'main', retry], ['Voir le mot', '', () => { revealed.add(p); fault(p, rest, true); }], ['Écouter le verset', '', () => playAyahs(w.ayah, w.ayah)]]);
+    (visible ? `<br>Le bon mot : <span class="ar">« ${w.t} »</span>` : '<br>Écoute le bon mot, puis réessaie. Je l\'ai entouré pour tes prochaines révisions.'),
+    [['Réessayer', 'main', retry], ['Voir le mot', '', () => { revealed.add(p); fault(p, rest, true); }], ['Réécouter le mot', '', () => playWord(w)], ['Écouter le verset', '', () => playAyahs(w.ayah, w.ayah)]]);
   status(`Fautes : ${mistakes}`);
   render();
 }
@@ -469,8 +557,21 @@ function renderHifz() {
     b.onclick = () => go(x.n, x.type === 'rev' ? 1 : x.upTo + 1, x.type === 'rev' ? s.numberOfAyahs : Math.min(s.numberOfAyahs, x.upTo + 5));
     div.appendChild(b); $('today').appendChild(div);
   });
+  renderFaibles();
   renderList();
   lucide.createIcons();
+}
+function renderFaibles() {
+  const m = Object.values(getMarks()).sort((x, y) => (y.n || 0) - (x.n || 0));
+  const box = $('faibles'); box.innerHTML = '';
+  if (!m.length) { box.innerHTML = '<p class="empty">Aucun mot entouré pour l\'instant. Les mots où tu te trompes viendront ici.</p>'; return; }
+  m.slice(0, 30).forEach(o => {
+    const d = document.createElement('div'); d.className = 'faible';
+    d.innerHTML = `<span><span class="ar">${esc(o.t)}</span><small>${surahs[o.s - 1].englishName}, verset ${o.a}${o.n ? ` · ${o.n} faute${o.n > 1 ? 's' : ''}` : ''}</small></span>`;
+    const b = document.createElement('button'); b.textContent = 'Réviser';
+    b.onclick = () => go(o.s, o.a, o.a);
+    d.appendChild(b); box.appendChild(d);
+  });
 }
 function renderList() {
   const h = getH(), q = $('search').value.trim().toLowerCase();

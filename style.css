@@ -93,3 +93,28 @@ select,input{width:100%;font:inherit;padding:10px;border:1px solid #ddd5c4;borde
 .legend li{display:flex;align-items:center;gap:6px}
 .legend .ar{font-family:"Amiri Quran",serif;font-size:15px}
 .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
+
+/* Mots entourés (comme au crayon) */
+.w.marked.done{outline:2px solid #d32f2f;outline-offset:3px;border-radius:40%}
+.w.marked:not(.done),.w.marked-l:not(.done){outline:2px dashed #d32f2f;outline-offset:2px;border-radius:8px}
+.lm{outline:2px solid #d32f2f;outline-offset:2px;border-radius:50%}
+.lm .hm{color:#d32f2f!important}
+.w.hid .lm,.w.hid .hm{outline:none}
+.w.done{cursor:pointer}
+
+/* Fenêtre d'un mot */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:20}
+.sheet.hidden{display:none}
+.sheet-in{background:var(--paper);width:100%;max-width:680px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet-word{font-family:"Amiri Quran",serif;font-size:44px;text-align:center;line-height:2}
+.sheet-tip{font-size:13px;color:var(--muted);text-align:center;margin:6px 0}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 12px}
+.lt{font-family:"Amiri Quran",serif;font-size:30px;min-width:52px;padding:2px 10px 8px;border:1px solid #ddd5c4;border-radius:12px;background:#fff;cursor:pointer;color:var(--ink)}
+.lt.on{border:2px solid #d32f2f;background:#fdecea;color:#d32f2f}
+.sheet .btns{display:flex;gap:8px;flex-wrap:wrap}
+.sheet .btns button{flex:1;min-width:100px;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer;background:var(--beige);color:var(--ink)}
+.sheet .btns button.main{background:var(--green);color:#fff}
+.faible{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--beige);border-radius:10px;margin-bottom:6px}
+.faible .ar{font-family:"Amiri Quran",serif;font-size:22px}
+.faible small{color:var(--muted);display:block}
+.faible button{border:0;background:var(--green);color:#fff;border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
